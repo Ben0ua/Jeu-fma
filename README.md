@@ -106,20 +106,20 @@ Ton jeu sera disponible à :
 
 ## Solutions (pour l’organisateur)
 
-| N° | Direction   | Mot          |
-|----|-------------|--------------|
-| 1  | Vertical    | HYPOGLYCEMIE |
-| 2  | Vertical    | CRISES       |
-| 3  | Vertical    | CHOC         |
-| 4  | Horizontal  | AVC          |
-| 5  | Vertical    | ADRENALINE   |
-| 6  | Horizontal  | PARESIE      |
-| 7  | Vertical    | ASTHME       |
-| 8  | Horizontal  | PANCREAS     |
-| 9  | Horizontal  | ISCHEMIQUE   |
-| 10 | Horizontal  | VENTOLINE    |
-| 11 | Horizontal  | OEDEME       |
-| 12 | Horizontal  | FIEVRE       |
+| N° | Direction   | Mot              |
+|----|-------------|------------------|
+| 1  | Vertical    | HYPOGLYCEMIE     |
+| 2  | Vertical    | CONVULSIONS      |
+| 3  | Vertical    | ANAPHYLACTIQUE   |
+| 4  | Horizontal  | AVC              |
+| 5  | Vertical    | ADRENALINE       |
+| 6  | Horizontal  | PARESIE          |
+| 7  | Vertical    | ASTHME           |
+| 8  | Horizontal  | PANCREAS         |
+| 9  | Horizontal  | ISCHEMIQUE       |
+| 10 | Horizontal  | VENTOLINE        |
+| 11 | Horizontal  | QUINCKE          |
+| 12 | Horizontal  | HYPERTHERMIE     |
 
 ---
 
