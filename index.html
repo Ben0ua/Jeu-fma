@@ -237,24 +237,24 @@
   }
 
   /* ========== SOLUTIONS & POSITIONS ========== */
-  const ROWS = 14, COLS = 14;
+  const ROWS = 18, COLS = 18;
   const ANSWERS = {
-    1:  { dir:'V', word:'HYPOGLYCEMIE', clue:'Baisse du taux de sucre dans le sang.' },
-    2:  { dir:'V', word:'CRISES',       clue:'Provoquées par une perturbation de l\'activité électrique cérébrale qui peut être consécutive à un traumatisme crânien, une maladie, l\'hypoglycémie ou l\'absorption d\'un toxique.' },
-    3:  { dir:'V', word:'CHOC',         clue:'Réaction allergique grave provoquant une détresse respiratoire, circulatoire.' },
-    5:  { dir:'V', word:'ADRENALINE',   clue:'Médicament utilisé lors d\'une réaction allergique grave.' },
-    7:  { dir:'V', word:'ASTHME',       clue:'Maladie provoquant une diminution du diamètre de l\'arbre bronchique par la sécrétion de mucus. Son déclenchement peut être provoqué par une réaction allergique (pollen...), un effort, émotion forte...' },
-    4:  { dir:'H', word:'AVC',          clue:'Ses principaux symptômes sont des céphalées, une paralysie faciale, une parésie.' },
-    6:  { dir:'H', word:'PARESIE',      clue:'Diminution de force d\'un membre lors d\'une détresse neurologique.' },
-    8:  { dir:'H', word:'PANCREAS',     clue:'Organe produisant une hormone permettant la gestion de la glycémie.' },
-    9:  { dir:'H', word:'ISCHEMIQUE',   clue:'Type d\'AVC provoqué par l\'obstruction d\'un vaisseau sanguin.' },
-    10: { dir:'H', word:'VENTOLINE',    clue:'Médicament bronchodilatateur utilisé couramment lors d\'une crise d\'asthme.' },
-    11: { dir:'H', word:'OEDEME',       clue:'Gonflement des muqueuses des voies respiratoires suite à une réaction allergique.' },
-    12: { dir:'H', word:'FIEVRE',       clue:'Réaction à une maladie ou à une infection, pouvant provoquer des convulsions, en particulier chez les enfants.' }
+    1:  { dir:'V', word:'HYPOGLYCEMIE',    clue:'Baisse du taux de sucre dans le sang.' },
+    2:  { dir:'V', word:'CONVULSIONS',     clue:'Provoquées par une perturbation de l\'activité électrique cérébrale qui peut être consécutive à un traumatisme crânien, une maladie, l\'hypoglycémie ou l\'absorption d\'un toxique.' },
+    3:  { dir:'V', word:'ANAPHYLACTIQUE',  clue:'Réaction allergique grave provoquant une détresse respiratoire, circulatoire.' },
+    5:  { dir:'V', word:'ADRENALINE',      clue:'Médicament utilisé lors d\'une réaction allergique grave.' },
+    7:  { dir:'V', word:'ASTHME',          clue:'Maladie provoquant une diminution du diamètre de l\'arbre bronchique par la sécrétion de mucus. Son déclenchement peut être provoqué par une réaction allergique (pollen...), un effort, émotion forte...' },
+    4:  { dir:'H', word:'AVC',             clue:'Ses principaux symptômes sont des céphalées, une paralysie faciale, une parésie.' },
+    6:  { dir:'H', word:'PARESIE',         clue:'Diminution de force d\'un membre lors d\'une détresse neurologique.' },
+    8:  { dir:'H', word:'PANCREAS',        clue:'Organe produisant une hormone permettant la gestion de la glycémie.' },
+    9:  { dir:'H', word:'ISCHEMIQUE',      clue:'Type d\'AVC provoqué par l\'obstruction d\'un vaisseau sanguin.' },
+    10: { dir:'H', word:'VENTOLINE',       clue:'Médicament bronchodilatateur utilisé couramment lors d\'une crise d\'asthme.' },
+    11: { dir:'H', word:'QUINCKE',         clue:'Gonflement des muqueuses des voies respiratoires suite à une réaction allergique.' },
+    12: { dir:'H', word:'HYPERTHERMIE',    clue:'Réaction à une maladie ou à une infection, pouvant provoquer des convulsions, en particulier chez les enfants.' }
   };
   const POS = {
-    1:[0,10], 2:[0,4], 3:[2,0], 5:[1,7], 7:[4,12],
-    4:[0,2], 6:[3,0], 8:[5,3], 9:[7,1], 10:[9,0], 11:[10,2], 12:[12,1]
+    1:[0,15], 2:[1,7], 3:[4,3], 5:[4,12], 7:[7,17],
+    4:[4,6], 6:[7,3], 8:[8,10], 9:[11,6], 10:[13,0], 11:[15,3], 12:[17,0]
   };
 
   let grid = Array.from({length:ROWS}, () => Array.from({length:COLS}, () => ({letter:null,num:null,across:null,down:null})));
