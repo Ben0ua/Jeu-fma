@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mots Croisés – Malaises & Aggravation de Maladies</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --success: #16a34a;
+      --bg: #f1f5f9;
+      --card: #fff;
+      --text: #0f172a;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a5f);
+      color: #fff;
+      padding: .9rem 1rem;
+      text-align: center;
+      box-shadow: 0 4px 18px rgba(0,0,0,.25);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    header h1 { margin: 0; font-size: clamp(.95rem, 3.5vw, 1.2rem); font-weight: 700; }
+    header .sub { font-size: .72rem; opacity: .8; margin-top: .2rem; }
+    #timer {
+      display: none;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: rgba(255,255,255,.18);
+      padding: .28rem .9rem;
+      border-radius: 999px;
+      margin-top: .5rem;
+      letter-spacing: .04em;
+    }
+    main { flex: 1; padding: 1rem; max-width: 640px; margin: 0 auto; width: 100%; }
+
+    #screen-start {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 62vh; text-align: center; gap: 1.3rem;
+    }
+    #screen-start h2 { font-size: 1.65rem; margin: 0; }
+    #screen-start p { color: #64748b; max-width: 320px; line-height: 1.5; margin: 0; }
+    input[type=text] {
+      width: 100%; max-width: 290px; padding: .95rem 1rem; font-size: 1.1rem;
+      border: 2px solid var(--border); border-radius: 14px; outline: none; text-align: center;
+    }
+    input[type=text]:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37,99,235,.15); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+      padding: .95rem 2rem; font-size: 1.05rem; font-weight: 600; border: none;
+      border-radius: 14px; cursor: pointer; user-select: none;
+      transition: transform .12s;
+    }
+    .btn:active { transform: scale(.96); }
+    .btn-primary { background: linear-gradient(135deg,#2563eb,#4f46e5); color: #fff; box-shadow: 0 5px 18px rgba(37,99,235,.4); }
+    .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-danger { background: #fff; color: #dc2626; border: 2px solid #dc2626; }
+
+    #screen-game { display: none; }
+    #definition-panel {
+      background: var(--card); border-radius: 14px; padding: .9rem 1.05rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06); border: 1px solid var(--border); min-height: 85px;
+      margin-bottom: .9rem;
+    }
+    #definition-panel .label { font-size: .65rem; text-transform: uppercase; letter-spacing: .07em; color: #64748b; margin-bottom: .3rem; }
+    #def-direction {
+      display: none; background: #e0e7ff; color: #3730a3; font-size: .7rem; font-weight: 700;
+      padding: .18rem .55rem; border-radius: 999px; margin-bottom: .4rem;
+    }
+    #def-text { font-size: .93rem; line-height: 1.45; }
+    .grid-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: .3rem 0; display: flex; justify-content: center; }
+    #crossword {
+      display: grid; gap: 2px; background: #64748b; border: 3px solid #1e293b;
+      border-radius: 7px; padding: 3px;
+    }
+    .cell {
+      width: 29px; height: 29px; background: #fff; display: flex; align-items: center;
+      justify-content: center; position: relative; font-weight: 700; user-select: none;
+      touch-action: manipulation;
+    }
+    .cell.black { background: #1e293b; pointer-events: none; }
+    .cell input {
+      width: 100%; height: 100%; border: none; text-align: center; font-size: .92rem;
+      font-weight: 700; text-transform: uppercase; background: transparent; outline: none;
+      padding: 0; caret-color: var(--primary); color: var(--text);
+    }
+    .cell.active { background: #dbeafe; outline: 2.5px solid var(--primary); z-index: 2; }
+    .cell.correct { background: #dcfce7; }
+    .cell.correct input { color: #166534; }
+    .cell.error { background: #fee2e2; }
+    .cell .num {
+      position: absolute; top: 1px; left: 2px; font-size: .5rem; font-weight: 800;
+      color: #334155; line-height: 1; cursor: pointer; z-index: 3;
+    }
+    .actions { display: flex; gap: .55rem; flex-wrap: wrap; justify-content: center; margin-top: .7rem; }
+    .hint { text-align: center; font-size: .75rem; color: #64748b; margin-top: .4rem; }
+
+    #screen-bravo { display: none; text-align: center; padding: 2.2rem 1rem; }
+    #screen-bravo .trophy { font-size: 4.2rem; }
+    #screen-bravo h2 { font-size: 2.3rem; color: var(--success); margin: .3rem 0; }
+    #screen-bravo .time-result { font-size: 1.9rem; font-weight: 800; color: var(--primary); margin: 1rem 0; letter-spacing: .03em; }
+
+    #screen-leaderboard { display: none; }
+    .lb-list { list-style: none; padding: 0; margin: 0; }
+    .lb-list li {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: .85rem 1rem; background: #fff; border-radius: 12px; margin-bottom: .5rem;
+      border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,.04);
+    }
+    .lb-list li.rank1 { background: linear-gradient(135deg,#fef9c3,#fde68a); border-color: #f59e0b; }
+    .lb-list .rank { font-weight: 800; width: 28px; color: #64748b; }
+    .lb-list .name { flex: 1; font-weight: 600; }
+    .lb-list .time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--primary); }
+    .empty { text-align: center; color: #94a3b8; padding: 2rem; line-height: 1.6; }
+    .sync-status {
+      text-align: center; font-size: .75rem; color: #64748b; margin-bottom: .8rem;
+    }
+    .sync-status.online { color: var(--success); }
+    .sync-status.offline { color: #dc2626; }
+
+    footer { text-align: center; padding: 1rem; font-size: .7rem; color: #94a3b8; }
+
+    @media (min-width: 400px) {
+      .cell { width: 33px; height: 33px; }
+      .cell input { font-size: 1.02rem; }
+      .cell .num { font-size: .55rem; }
+    }
+    @media (min-width: 500px) {
+      .cell { width: 37px; height: 37px; }
+      .cell input { font-size: 1.12rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MALAISES ET AGGRAVATION DE MALADIES</h1>
+    <div class="sub">Mots croisés médicaux</div>
+    <div id="timer">00:00.0</div>
+  </header>
+
+  <main>
+    <section id="screen-start">
+      <h2>Prêt·e à jouer ?</h2>
+      <p>Entrez votre nom, cliquez sur <strong>Départ</strong> : le chronomètre démarre. Remplissez la grille le plus vite possible&nbsp;!</p>
+      <input type="text" id="player-name" placeholder="Votre prénom ou nom" maxlength="30" autocomplete="off" />
+      <button class="btn btn-primary" id="btn-start">▶ Départ</button>
+      <button class="btn btn-outline" id="btn-show-lb">🏆 Classement</button>
+    </section>
+
+    <section id="screen-game">
+      <div id="definition-panel">
+        <div class="label">Définition</div>
+        <div id="def-direction"></div>
+        <div id="def-text">Touchez un <strong>numéro</strong> de la grille pour afficher sa définition.</div>
+      </div>
+      <div class="grid-wrap"><div id="crossword"></div></div>
+      <div class="hint">Touchez un numéro → définition · Tapez les lettres</div>
+      <div class="actions">
+        <button class="btn btn-outline" id="btn-check">Vérifier</button>
+        <button class="btn btn-outline" id="btn-clear">Effacer</button>
+      </div>
+    </section>
+
+    <section id="screen-bravo">
+      <div class="trophy">🏆</div>
+      <h2>BRAVO !</h2>
+      <p id="bravo-name"></p>
+      <div class="time-result" id="bravo-time"></div>
+      <p>Grille terminée correctement.</p>
+      <div class="actions" style="margin-top:1.6rem">
+        <button class="btn btn-primary" id="btn-again">Rejouer</button>
+        <button class="btn btn-outline" id="btn-to-lb">Voir le classement</button>
+      </div>
+    </section>
+
+    <section id="screen-leaderboard">
+      <h2 style="text-align:center;margin-top:0">🏆 Classement</h2>
+      <div id="sync-status" class="sync-status">Chargement…</div>
+      <ul class="lb-list" id="lb-list"></ul>
+      <div class="actions" style="margin-top:1.4rem">
+        <button class="btn btn-primary" id="btn-back">Retour</button>
+        <button class="btn btn-danger" id="btn-clear-scores" title="Uniquement pour l'organisateur">Effacer scores</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Formation – Malaises et aggravation de maladies</footer>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <script>
+  /* ================================================================
+     CONFIGURATION FIREBASE – À REMPLIR (voir README)
+     ================================================================ */
+  const firebaseConfig = {
+    apiKey: "AIzaSyA5UQ6-vrDFG-8Yt--zs8Q2EP3ZL74eao4",
+    authDomain: "jeu-fma.firebaseapp.com",
+    databaseURL: "https://jeu-fma-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "jeu-fma",
+    storageBucket: "jeu-fma.firebasestorage.app",
+    messagingSenderId: "125212155810",
+    appId: "1:125212155810:web:41d716f675cd78ead89cfb",
+    measurementId: "G-SE1P2HYSM6"
+  };
+
+  // Mot de passe pour effacer les scores (changez-le !)
+  const ADMIN_PASSWORD = "admin2024";
+
+  /* ========== INITIALISATION FIREBASE ========== */
+  let db = null;
+  let firebaseReady = false;
+
+  try {
+    if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "VOTRE_API_KEY") {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      firebaseReady = true;
+    }
+  } catch (e) {
+    console.warn("Firebase non configuré :", e);
+  }
+
+  /* ========== SOLUTIONS & POSITIONS ========== */
+  const ROWS = 14, COLS = 14;
+  const ANSWERS = {
+    1:  { dir:'V', word:'HYPOGLYCEMIE', clue:'Baisse du taux de sucre dans le sang.' },
+    2:  { dir:'V', word:'CRISES',       clue:'Provoquées par une perturbation de l\'activité électrique cérébrale qui peut être consécutive à un traumatisme crânien, une maladie, l\'hypoglycémie ou l\'absorption d\'un toxique.' },
+    3:  { dir:'V', word:'CHOC',         clue:'Réaction allergique grave provoquant une détresse respiratoire, circulatoire.' },
+    5:  { dir:'V', word:'ADRENALINE',   clue:'Médicament utilisé lors d\'une réaction allergique grave.' },
+    7:  { dir:'V', word:'ASTHME',       clue:'Maladie provoquant une diminution du diamètre de l\'arbre bronchique par la sécrétion de mucus. Son déclenchement peut être provoqué par une réaction allergique (pollen...), un effort, émotion forte...' },
+    4:  { dir:'H', word:'AVC',          clue:'Ses principaux symptômes sont des céphalées, une paralysie faciale, une parésie.' },
+    6:  { dir:'H', word:'PARESIE',      clue:'Diminution de force d\'un membre lors d\'une détresse neurologique.' },
+    8:  { dir:'H', word:'PANCREAS',     clue:'Organe produisant une hormone permettant la gestion de la glycémie.' },
+    9:  { dir:'H', word:'ISCHEMIQUE',   clue:'Type d\'AVC provoqué par l\'obstruction d\'un vaisseau sanguin.' },
+    10: { dir:'H', word:'VENTOLINE',    clue:'Médicament bronchodilatateur utilisé couramment lors d\'une crise d\'asthme.' },
+    11: { dir:'H', word:'OEDEME',       clue:'Gonflement des muqueuses des voies respiratoires suite à une réaction allergique.' },
+    12: { dir:'H', word:'FIEVRE',       clue:'Réaction à une maladie ou à une infection, pouvant provoquer des convulsions, en particulier chez les enfants.' }
+  };
+  const POS = {
+    1:[0,10], 2:[0,4], 3:[2,0], 5:[1,7], 7:[4,12],
+    4:[0,2], 6:[3,0], 8:[5,3], 9:[7,1], 10:[9,0], 11:[10,2], 12:[12,1]
+  };
+
+  let grid = Array.from({length:ROWS}, () => Array.from({length:COLS}, () => ({letter:null,num:null,across:null,down:null})));
+  function place(id) {
+    const a = ANSWERS[id], [sr,sc] = POS[id], w = a.word;
+    for (let i=0; i<w.length; i++) {
+      const r = a.dir==='V' ? sr+i : sr;
+      const c = a.dir==='H' ? sc+i : sc;
+      if (r>=ROWS || c>=COLS) continue;
+      grid[r][c].letter = w[i];
+      if (i===0) grid[r][c].num = id;
+      if (a.dir==='H') grid[r][c].across = id; else grid[r][c].down = id;
+    }
+  }
+  Object.keys(ANSWERS).forEach(k => place(+k));
+
+  /* ========== STATE ========== */
+  let playerName='', startTime=0, timerInt=null, cur=null, dir='H', finished=false;
+  const $ = s => document.querySelector(s);
+  const timerEl = $('#timer'), cw = $('#crossword');
+
+  function fmt(ms) {
+    const t = Math.floor(ms/1000), m = String(Math.floor(t/60)).padStart(2,'0'), s = String(t%60).padStart(2,'0'), d = Math.floor((ms%1000)/100);
+    return `${m}:${s}.${d}`;
+  }
+  function startTimer() {
+    startTime = Date.now();
+    timerEl.style.display = 'inline-block';
+    timerInt = setInterval(() => { timerEl.textContent = fmt(Date.now()-startTime); }, 80);
+  }
+  function stopTimer() { clearInterval(timerInt); return Date.now()-startTime; }
+
+  function render() {
+    cw.style.gridTemplateColumns = `repeat(${COLS},1fr)`;
+    cw.innerHTML = '';
+    for (let r=0; r<ROWS; r++) for (let c=0; c<COLS; c++) {
+      const cell = grid[r][c], div = document.createElement('div');
+      div.className = 'cell'; div.dataset.r=r; div.dataset.c=c;
+      if (!cell.letter) { div.classList.add('black'); }
+      else {
+        if (cell.num) {
+          const n = document.createElement('span'); n.className='num'; n.textContent=cell.num;
+          n.onclick = e => { e.stopPropagation(); showDef(cell.num); focus(r,c, cell.across?'H':'V'); };
+          div.appendChild(n);
+        }
+        const inp = document.createElement('input');
+        inp.type='text'; inp.maxLength=1; inp.autocomplete='off'; inp.autocapitalize='characters';
+        inp.dataset.r=r; inp.dataset.c=c;
+        inp.oninput = onInput; inp.onkeydown = onKey;
+        inp.onfocus = () => { cur={r,c}; highlight(r,c); };
+        inp.onclick = () => {
+          if (cur && cur.r===r && cur.c===c) dir = dir==='H'?'V':'H';
+          focus(r,c,dir);
+        };
+        div.appendChild(inp);
+      }
+      cw.appendChild(div);
+    }
+  }
+
+  function focus(r,c,d) {
+    if (d) dir=d;
+    const inp = cw.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+    if (inp) { inp.focus(); inp.select(); cur={r,c}; highlight(r,c);
+      const cell=grid[r][c]; const id = dir==='H'?cell.across:cell.down; if(id) showDef(id);
+    }
+  }
+  function highlight(r,c) {
+    cw.querySelectorAll('.cell.active').forEach(e=>e.classList.remove('active'));
+    const el = cw.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+    if (el) el.classList.add('active');
+  }
+  function showDef(id) {
+    const a = ANSWERS[id]; if (!a) return;
+    $('#def-direction').style.display='inline-block';
+    $('#def-direction').textContent = (a.dir==='H'?'Horizontal ':'Vertical ')+id;
+    $('#def-text').textContent = a.clue;
+  }
+
+  function norm(s){ return s.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  function onInput(e) {
+    let v = norm(e.target.value).replace(/[^A-Z]/g,'');
+    e.target.value = v.slice(0,1);
+    if (v) { move(dir==='H'?0:1, dir==='H'?1:0); checkDone(); }
+  }
+  function onKey(e) {
+    const r=+e.target.dataset.r, c=+e.target.dataset.c;
+    if (e.key==='Backspace' && !e.target.value) { move(dir==='H'?0:-1, dir==='H'?-1:0); return; }
+    if (e.key==='ArrowRight'){e.preventDefault();move(0,1);}
+    if (e.key==='ArrowLeft'){e.preventDefault();move(0,-1);}
+    if (e.key==='ArrowDown'){e.preventDefault();move(1,0);}
+    if (e.key==='ArrowUp'){e.preventDefault();move(-1,0);}
+    if (e.key==='Tab'){e.preventDefault();dir=dir==='H'?'V':'H';focus(r,c,dir);}
+  }
+  function move(dr,dc) {
+    if (!cur) return;
+    let r=cur.r+dr, c=cur.c+dc;
+    while (r>=0&&r<ROWS&&c>=0&&c<COLS) {
+      if (grid[r][c].letter) { focus(r,c); return; }
+      r+=dr; c+=dc;
+    }
+  }
+
+  function getL(r,c){ const i=cw.querySelector(`input[data-r="${r}"][data-c="${c}"]`); return i?norm(i.value):''; }
+  function checkDone() {
+    let fill=true, ok=true;
+    for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+      if (!grid[r][c].letter) continue;
+      const u=getL(r,c);
+      if (!u){fill=false;ok=false;} else if (u!==grid[r][c].letter) ok=false;
+    }
+    if (fill && ok && !finished) {
+      finished=true;
+      const t=stopTimer();
+      saveScore(playerName, t);
+      showBravo(t);
+    }
+  }
+  function check() {
+    for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+      if (!grid[r][c].letter) continue;
+      const div=cw.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+      const u=getL(r,c);
+      div.classList.remove('correct','error');
+      if (u) div.classList.add(u===grid[r][c].letter?'correct':'error');
+    }
+    checkDone();
+  }
+  function clear() {
+    cw.querySelectorAll('input').forEach(i=>{i.value='';i.parentElement.classList.remove('correct','error','active');});
+    $('#def-text').textContent='Touchez un numéro de la grille pour afficher sa définition.';
+    $('#def-direction').style.display='none';
+  }
+
+  /* ========== SCORES PARTAGÉS ========== */
+  function saveScore(name, ms) {
+    const entry = {
+      name: name || 'Anonyme',
+      time: ms,
+      date: new Date().toISOString()
+    };
+
+    try {
+      const local = JSON.parse(localStorage.getItem('motsCroisesScores') || '[]');
+      local.push(entry);
+      local.sort((a,b) => a.time - b.time);
+      localStorage.setItem('motsCroisesScores', JSON.stringify(local.slice(0, 50)));
+    } catch(e) {}
+
+    if (firebaseReady && db) {
+      db.ref('scores').push(entry)
+        .then(() => console.log('Score enregistré en ligne'))
+        .catch(err => console.warn('Erreur Firebase:', err));
+    }
+  }
+
+  function loadScores(callback) {
+    if (firebaseReady && db) {
+      db.ref('scores').once('value')
+        .then(snap => {
+          const data = snap.val() || {};
+          const scores = Object.values(data);
+          scores.sort((a,b) => a.time - b.time);
+          callback(scores.slice(0, 50), true);
+        })
+        .catch(() => {
+          const local = JSON.parse(localStorage.getItem('motsCroisesScores') || '[]');
+          callback(local, false);
+        });
+    } else {
+      const local = JSON.parse(localStorage.getItem('motsCroisesScores') || '[]');
+      callback(local, false);
+    }
+  }
+
+  function clearAllScores() {
+    const pwd = prompt('Mot de passe organisateur :');
+    if (pwd !== ADMIN_PASSWORD) {
+      alert('Mot de passe incorrect');
+      return;
+    }
+    if (!confirm('Vraiment tout effacer ?')) return;
+
+    localStorage.removeItem('motsCroisesScores');
+
+    if (firebaseReady && db) {
+      db.ref('scores').remove()
+        .then(() => { alert('Scores effacés'); renderLB(); })
+        .catch(err => alert('Erreur : ' + err.message));
+    } else {
+      alert('Scores locaux effacés');
+      renderLB();
+    }
+  }
+
+  function renderLB() {
+    const list = $('#lb-list');
+    const status = $('#sync-status');
+    list.innerHTML = '<div class="empty">Chargement…</div>';
+
+    loadScores((scores, online) => {
+      if (online) {
+        status.textContent = '● Classement en ligne (partagé)';
+        status.className = 'sync-status online';
+      } else {
+        status.textContent = '○ Mode local (Firebase non configuré)';
+        status.className = 'sync-status offline';
+      }
+
+      if (!scores.length) {
+        list.innerHTML = '<div class="empty">Aucun score pour le moment.<br>Soyez le premier !</div>';
+        return;
+      }
+      list.innerHTML = scores.map((x,i) =>
+        `<li class="${i===0?'rank1':''}">
+          <span class="rank">${i+1}.</span>
+          <span class="name">${esc(x.name)}</span>
+          <span class="time">${fmt(x.time)}</span>
+        </li>`
+      ).join('');
+    });
+  }
+  function esc(t){ const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+
+  function show(name) {
+    ['start','game','bravo','leaderboard'].forEach(s => $(`#screen-${s}`).style.display='none');
+    if (name==='start') $('#screen-start').style.display='flex';
+    else if (name==='game') $('#screen-game').style.display='block';
+    else if (name==='bravo') $('#screen-bravo').style.display='block';
+    else if (name==='leaderboard'){ $('#screen-leaderboard').style.display='block'; renderLB(); }
+  }
+  function showBravo(ms) {
+    $('#bravo-name').textContent = playerName ? `Félicitations ${playerName} !` : 'Félicitations !';
+    $('#bravo-time').textContent = fmt(ms);
+    show('bravo');
+  }
+
+  $('#btn-start').onclick = () => {
+    playerName = $('#player-name').value.trim() || 'Anonyme';
+    finished=false; clear(); render(); show('game'); startTimer();
+    setTimeout(()=>{ const f=cw.querySelector('input'); if(f) f.focus(); },100);
+  };
+  $('#btn-check').onclick = check;
+  $('#btn-clear').onclick = clear;
+  $('#btn-again').onclick = () => { show('start'); timerEl.style.display='none'; $('#player-name').value=''; $('#player-name').focus(); };
+  $('#btn-to-lb').onclick = () => show('leaderboard');
+  $('#btn-show-lb').onclick = () => show('leaderboard');
+  $('#btn-back').onclick = () => { show('start'); timerEl.style.display='none'; };
+  $('#btn-clear-scores').onclick = clearAllScores;
+  $('#player-name').onkeydown = e => { if(e.key==='Enter') $('#btn-start').click(); };
+
+  render();
+  </script>
+</body>
+</html>
